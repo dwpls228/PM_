@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f7f8f5">
+  <title>살림기록 | 수입·지출 가계부</title>
+  <link rel="stylesheet" href="styles.css">
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="#top" aria-label="살림기록 처음으로"><span class="brand-mark" aria-hidden="true">₩</span><span>살림기록</span></a>
+    <span class="local-note"><span class="status-dot"></span> 이 브라우저에 저장됩니다</span>
+  </header>
+  <main id="top" class="page-shell">
+    <section class="welcome">
+      <div><p class="eyebrow">MY MONEY, IN VIEW</p><h1>돈의 흐름을 차근차근 기록해요.</h1><p class="welcome-copy">수입과 지출, 정기적인 금전 흐름을 한곳에서 살펴보세요.</p></div>
+      <div class="welcome-illustration" aria-hidden="true"><span class="coin coin-one">₩</span><span class="coin coin-two">+</span><span class="plant">⌁</span></div>
+    </section>
+
+    <section class="overview" aria-labelledby="overview-title">
+      <div class="section-heading overview-heading">
+        <div><p class="eyebrow">MONTHLY OVERVIEW</p><h2 id="overview-title">월별 금전 흐름</h2></div>
+        <label class="month-picker">확인할 월 <input id="month-filter" type="month" aria-label="확인할 월"></label>
+      </div>
+      <div class="summary-grid" aria-live="polite">
+        <article class="summary-card income-card"><span class="summary-icon" aria-hidden="true">↗</span><p>수입 합계</p><strong id="income-total">0원</strong></article>
+        <article class="summary-card expense-card"><span class="summary-icon" aria-hidden="true">↘</span><p>지출 합계</p><strong id="expense-total">0원</strong></article>
+        <article class="summary-card balance-card"><span class="summary-icon" aria-hidden="true">±</span><p>순수지</p><strong id="net-total">0원</strong></article>
+      </div>
+      <p id="period-caption" class="period-caption"></p>
+    </section>
+
+    <section class="panel chart-panel" aria-labelledby="chart-title">
+      <div class="section-heading">
+        <div><p class="eyebrow">MONTHLY HISTORY</p><h2 id="chart-title">입력 기간 비교</h2><p class="section-description">처음 기록한 달부터 선택한 달까지 살펴보세요. 가로로 이동할 수 있어요.</p></div>
+        <span class="chart-legend"><span><i class="legend-dot income-dot"></i>수입</span><span><i class="legend-dot expense-dot"></i>지출</span></span>
+      </div>
+      <div class="chart-range-controls">
+        <label>시작 월 <input id="chart-start-month" type="month" aria-label="그래프 비교 시작 월"></label>
+        <span aria-hidden="true">~</span>
+        <label>종료 월 <input id="chart-end-month" type="month" aria-label="그래프 비교 종료 월"></label>
+        <button id="chart-full-period" class="secondary-button" type="button">전체 기간</button>
+        <p id="chart-range-message" role="alert" aria-live="polite"></p>
+      </div>
+      <div id="chart-scroll" class="chart-scroll" role="region" aria-label="입력한 전체 기간의 월별 수입과 지출 비교. 좌우로 스크롤할 수 있습니다." tabindex="0"><div id="monthly-chart" class="monthly-chart" role="group" aria-label="입력 시작 월부터 선택 월까지의 수입과 지출 비교"></div></div>
+    </section>
+
+    <div class="content-grid">
+      <section class="panel record-panel" aria-labelledby="record-title">
+        <div class="section-heading"><div><p class="eyebrow">NEW ENTRY</p><h2 id="record-title">내역 기록</h2></div><span class="section-emoji" aria-hidden="true">✍️</span></div>
+        <form id="record-form" novalidate>
+          <fieldset class="type-switch"><legend>기록 구분</legend>
+            <label class="type-option selected" data-type-label="income"><input type="radio" name="type" value="income" checked><span>수입</span></label>
+            <label class="type-option" data-type-label="expense"><input type="radio" name="type" value="expense"><span>지출</span></label>
+          </fieldset>
+          <label class="field-label" for="record-category">소득원 / 지출 항목</label><select id="record-category" required></select>
+          <label class="field-label" for="record-title-input">내역 제목</label><input id="record-title-input" type="text" maxlength="60" placeholder="예: 아르바이트 급여" required>
+          <div class="field-row">
+            <div class="field-grow"><label class="field-label" for="record-amount">금액</label><div class="amount-input-wrap"><input id="record-amount" type="text" inputmode="numeric" autocomplete="off" placeholder="0" required><span>원</span></div></div>
+            <div class="field-grow"><label class="field-label" for="record-date">발생일 / 시작 월</label><input id="record-date" type="date" required></div>
+          </div>
+          <label class="recurring-toggle"><input id="recurring-enabled" type="checkbox"><span class="toggle-mark" aria-hidden="true"></span><span><strong>매월 정기 항목</strong><small>예: 월세, 용돈, 급여</small></span></label>
+          <div id="recurring-fields" class="recurring-fields" hidden><label class="field-label" for="recurring-day">매월 발생일</label><div class="day-input-wrap"><input id="recurring-day" type="number" min="1" max="31" step="1" placeholder="예: 25"><span>일</span></div><p>해당 월에 날짜가 없으면 월말에 발생 여부를 확인해요.</p></div>
+          <p id="form-message" class="form-message" role="alert" aria-live="assertive"></p>
+          <button class="primary-button" type="submit"><span aria-hidden="true">＋</span> 기록 저장</button>
+        </form>
+        <p class="privacy-hint">기록은 현재 사용 중인 브라우저에 보관돼요.</p>
+      </section>
+
+      <section class="panel list-panel" aria-labelledby="list-title">
+        <div class="section-heading"><div><p class="eyebrow">YOUR ACTIVITY</p><h2 id="list-title">기록 내역</h2></div><div class="record-header-actions"><button id="edit-records" class="secondary-button" type="button" hidden>편집</button><span id="record-count" class="count-badge">0건</span></div></div>
+        <div id="record-edit-toolbar" class="record-edit-toolbar" hidden><span>삭제할 내역을 선택하고, 수정한 뒤 완료를 누르세요.</span><p id="record-edit-message" role="alert" aria-live="polite"></p><button id="cancel-record-edit" class="secondary-button" type="button">취소</button><button id="save-record-edit" class="primary-button" type="button">완료</button></div>
+        <div id="record-list" class="record-list" aria-live="polite"></div>
+      </section>
+    </div>
+
+    <section class="panel category-panel" aria-labelledby="category-title">
+      <div class="section-heading"><div><p class="eyebrow">CATEGORY SUMMARY</p><h2 id="category-title">분류별 금액</h2><p class="section-description">선택한 달에 실제 반영된 금액이에요.</p></div><span class="section-emoji" aria-hidden="true">📊</span></div>
+      <div class="category-summary-grid">
+        <section class="category-group"><h3><span class="category-dot income-dot"></span>소득원별 수입</h3><ul id="income-summary" class="amount-list"></ul></section>
+        <section class="category-group"><h3><span class="category-dot expense-dot"></span>지출 항목별 지출</h3><ul id="expense-summary" class="amount-list"></ul></section>
+      </div>
+      <details class="category-settings">
+        <summary>소득원·지출 항목 관리</summary>
+        <p class="section-description">새 항목을 추가하거나 이름을 바꿀 수 있어요.</p>
+        <div class="category-columns">
+          <section class="category-group"><h3><span class="category-dot income-dot"></span>소득원</h3><form class="category-form" data-category-type="income"><label class="visually-hidden" for="add-income-category">새 소득원 이름</label><input id="add-income-category" name="categoryName" maxlength="30" placeholder="새 소득원 이름" required><button class="secondary-button" type="submit">추가</button></form><ul id="income-category-list" class="category-list"></ul></section>
+          <section class="category-group"><h3><span class="category-dot expense-dot"></span>지출 항목</h3><form class="category-form" data-category-type="expense"><label class="visually-hidden" for="add-expense-category">새 지출 항목 이름</label><input id="add-expense-category" name="categoryName" maxlength="30" placeholder="새 지출 항목 이름" required><button class="secondary-button" type="submit">추가</button></form><ul id="expense-category-list" class="category-list"></ul></section>
+        </div>
+        <p id="category-message" class="form-message" role="status" aria-live="polite"></p>
+      </details>
+    </section>
+
+    <section class="planned-note" aria-labelledby="planned-title"><div><h2 id="planned-title">정기 항목 확인 안내</h2><p>발생일 전에는 내역 아래쪽에 예정으로 표시돼요. 발생일이 되면 발생 여부를 확인해 주세요. 발생했다고 확인한 항목만 실제 합계에 포함됩니다. 지정일이 해당 월에 없으면 월말을 확인일로 사용해요.</p></div><span class="section-emoji" aria-hidden="true">🔁</span></section>
+    <footer class="page-footer"><p>살림기록 <span>·</span> 나의 수입과 지출을 한눈에</p><p>같은 브라우저의 저장 공간을 사용합니다.</p></footer>
+  </main>
+</body>
+</html>
