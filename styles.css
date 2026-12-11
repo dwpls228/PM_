@@ -109,9 +109,15 @@ input:focus, select:focus { border-color: #73a385; box-shadow: 0 0 0 3px rgba(82
 .icon-button { display: inline-grid; place-items: center; min-width: 38px; min-height: 34px; border: 1px solid #ead8d4; border-radius: 9px; background: white; color: #a94c3d; font-size: 16px; }
 .icon-button:hover { background: #fff5f2; }
 .category-list { display: flex; flex-wrap: wrap; gap: 7px; list-style: none; padding: 0; margin: 13px 0 0; }
-.category-chip { display: inline-flex; align-items: center; gap: 7px; min-height: 29px; padding: 3px 8px 3px 10px; border: 1px solid #e8ece7; border-radius: 20px; background: white; color: #657168; font-size: 11px; }
-.category-chip button { display: inline-grid; place-items: center; width: 22px; height: 22px; padding: 0; border: 0; border-radius: 50%; background: transparent; color: #9ca69e; font-size: 17px; line-height: 1; }
-.category-chip button:hover { color: var(--green); }
+.category-chip { display: inline-flex; align-items: center; gap: 7px; min-height: 29px; padding: 3px 6px 3px 10px; border: 1px solid #e8ece7; border-radius: 20px; background: white; color: #657168; font-size: 11px; }
+.category-actions { position: relative; display: inline-flex; }
+.category-menu-button { display: inline-grid; place-items: center; width: 22px; height: 22px; padding: 0; border: 0; border-radius: 50%; background: transparent; color: #9ca69e; font-size: 17px; line-height: 1; }
+.category-menu-button:hover, .category-menu-button[aria-expanded="true"] { background: #f1f5f1; color: var(--green); }
+.category-action-menu { position: absolute; z-index: 20; top: calc(100% + 5px); right: 0; min-width: 104px; padding: 4px; border: 1px solid #e5e9e4; border-radius: 9px; background: white; box-shadow: 0 8px 20px rgb(42 57 46 / 12%); }
+.category-action-menu[hidden] { display: none; }
+.category-action-menu button { display: block; width: 100%; padding: 8px 9px; border: 0; border-radius: 6px; background: transparent; color: #536057; text-align: left; font-size: 11px; }
+.category-action-menu button:hover { background: #f3f6f2; }
+.category-action-menu button:last-child { color: #ad5649; }
 .planned-note { display: flex; gap: 13px; align-items: flex-start; margin-top: 18px; padding: 19px 22px; border: 1px solid #ebeadf; border-radius: 14px; background: #fbfaf3; position: relative; }
 .planned-note > div { flex: 1 1 auto; min-width: 0; }
 .planned-note .section-emoji { flex: 0 0 auto; margin-left: auto; align-self: center; }

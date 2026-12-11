@@ -121,16 +121,62 @@
         item.className = 'category-chip';
         const label = document.createElement('span');
         label.textContent = name;
+        const actions = document.createElement('div');
+        actions.className = 'category-actions';
+        const menuButton = document.createElement('button');
+        menuButton.type = 'button';
+        menuButton.className = 'category-menu-button';
+        menuButton.textContent = '⋮';
+        menuButton.title = '카테고리 작업';
+        menuButton.setAttribute('aria-label', `${name} 카테고리 작업`);
+        menuButton.setAttribute('aria-haspopup', 'menu');
+        menuButton.setAttribute('aria-expanded', 'false');
+        const menu = document.createElement('div');
+        menu.className = 'category-action-menu';
+        menu.setAttribute('role', 'menu');
+        menu.hidden = true;
         const rename = document.createElement('button');
         rename.type = 'button';
-        rename.textContent = '⋮';
-        rename.title = '이름 변경';
-        rename.setAttribute('aria-label', `${name} 이름 변경`);
+        rename.textContent = '이름 변경';
+        rename.setAttribute('role', 'menuitem');
         rename.addEventListener('click', () => renameCategory(type, name));
-        item.append(label, rename);
+        const remove = document.createElement('button');
+        remove.type = 'button';
+        remove.textContent = '삭제';
+        remove.setAttribute('role', 'menuitem');
+        remove.addEventListener('click', () => deleteCategory(type, name));
+        menu.append(rename, remove);
+        menuButton.addEventListener('click', (event) => {
+          event.stopPropagation();
+          const shouldOpen = menu.hidden;
+          document.querySelectorAll('.category-action-menu').forEach((openMenu) => {
+            openMenu.hidden = true;
+            openMenu.parentElement.querySelector('.category-menu-button')?.setAttribute('aria-expanded', 'false');
+          });
+          menu.hidden = !shouldOpen;
+          menuButton.setAttribute('aria-expanded', String(shouldOpen));
+        });
+        actions.append(menuButton, menu);
+        item.append(label, actions);
         list.append(item);
       });
     }
+  }
+
+  function deleteCategory(type, name) {
+    const isUsed = state.records.some((record) => record.type === type && record.category === name) ||
+      state.recurring.some((item) => item.type === type && item.category === name);
+    if (isUsed) return showCategoryMessage('기록이나 정기 항목에서 사용 중인 카테고리는 삭제할 수 없어요. 이름을 변경해 주세요.');
+    if (state.categories[type].length <= 1) return showCategoryMessage('마지막 카테고리는 삭제할 수 없어요.');
+    if (!window.confirm(`‘${name}’ 카테고리를 삭제할까요?`)) return;
+    const before = JSON.stringify(state);
+    state.categories[type] = state.categories[type].filter((category) => category !== name);
+    if (!saveState()) {
+      state = JSON.parse(before);
+      return showCategoryMessage('저장하지 못했어요. 브라우저 저장 공간을 확인해 주세요.');
+    }
+    renderCategoryLists(); renderCategorySelect(); renderAll();
+    showCategoryMessage('카테고리를 삭제했어요.', true);
   }
 
   function renameCategory(type, oldName) {
@@ -731,6 +777,20 @@
 
   document.querySelectorAll('input[name="type"]').forEach((input) => input.addEventListener('change', updateTypeSelection));
   document.querySelectorAll('.category-form').forEach((categoryForm) => categoryForm.addEventListener('submit', addCategory));
+  document.addEventListener('click', () => {
+    document.querySelectorAll('.category-action-menu:not([hidden])').forEach((menu) => {
+      menu.hidden = true;
+      menu.parentElement.querySelector('.category-menu-button')?.setAttribute('aria-expanded', 'false');
+    });
+  });
+  document.addEventListener('keydown', (event) => {
+    if (event.key === 'Escape') {
+      document.querySelectorAll('.category-action-menu:not([hidden])').forEach((menu) => {
+        menu.hidden = true;
+        menu.parentElement.querySelector('.category-menu-button')?.setAttribute('aria-expanded', 'false');
+      });
+    }
+  });
   form.addEventListener('submit', submitRecord);
   $('#record-amount').addEventListener('input', formatAmountInput);
   monthFilter.addEventListener('change', renderAll);
